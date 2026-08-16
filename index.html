@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gauri Didi Placement OA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09090b;color:#f5f5f7;font-family:Inter,system-ui,sans-serif}.wrap{max-width:920px;margin:auto;padding:18px}.card{background:#151518;border:1px solid #2b2b31;border-radius:22px;padding:28px;box-shadow:0 18px 60px #0006}h1{font-size:clamp(32px,7vw,54px);line-height:1.02;margin:8px 0 14px}.pink{color:#ff4d67}.muted{color:#a6a6af}.pill{display:inline-block;padding:7px 11px;border-radius:999px;background:#25252b;color:#ddd;font-size:13px;margin:3px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.hidden{display:none}label{display:block;margin-top:12px}input,select{width:100%;padding:13px;margin-top:7px;background:#0e0e11;border:1px solid #393940;border-radius:11px;color:white;font-size:15px}button{border:0;border-radius:11px;padding:13px 18px;background:#ff4d67;color:#fff;font-weight:800;cursor:pointer}button.secondary{background:#29292f}button:disabled{opacity:.45;cursor:not-allowed}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.timer{font-size:22px;font-weight:900;background:#30250d;color:#ffd166;padding:9px 13px;border-radius:11px}.timer.danger{color:#ff5b5b}.progress{height:8px;background:#2a2a30;border-radius:99px;margin:18px 0;overflow:hidden}.bar{height:100%;background:#ff4d67;width:0}.option{padding:14px;border:1px solid #37373e;border-radius:11px;margin:10px 0;cursor:pointer}.option:hover{background:#202025}.option input{width:auto;margin:0 9px 0 0}.nav{display:flex;justify-content:space-between;margin-top:20px}.score{font-size:64px;font-weight:950}.resultgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.box{background:#202025;padding:14px;border-radius:13px}.box b{display:block;font-size:24px;margin-top:4px}.notice{padding:14px;border-left:4px solid #ff4d67;background:#21171a;border-radius:8px;margin:15px 0}.small{font-size:13px}.success{color:#7ee787}.error{color:#ff7b72}@media(max-width:650px){.grid,.resultgrid{grid-template-columns:1fr}.card{padding:20px}.top{align-items:flex-start}.timer{font-size:18px}}
+</style></head><body><div class="wrap">
+
+<section id="landing" class="card">
+<span class="pill">FREE • PLACEMENT PRACTICE</span><h1>Gauri Didi<br><span class="pink">Placement OA</span></h1>
+<p class="muted">A 30-minute placement simulation covering DSA, CS fundamentals, SQL and aptitude.</p>
+<div class="grid">
+<div><b>⏱ 30 minutes</b><p class="muted">Accurate real-time countdown.</p></div><div><b>📝 30 questions</b><p class="muted">One attempt per browser session.</p></div>
+<div><b>💻 DSA + CS</b><p class="muted">Placement-focused fundamentals.</p></div><div><b>📊 Instant analysis</b><p class="muted">See your strengths and weak areas.</p></div>
+</div>
+<div class="notice">For a meaningful score, attempt without Google, ChatGPT or outside help.</div>
+<label>Name</label><input id="name" placeholder="Your name">
+<label>Email (optional)</label><input id="email" type="email" placeholder="you@example.com">
+<label>Year</label><select id="year"><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>Graduate</option></select>
+<br><br><button onclick="start()">Start OA →</button>
+<p id="backendMsg" class="small muted"></p>
+</section>
+
+<section id="quiz" class="card hidden">
+<div class="top"><div><span id="cat" class="pill"></span><span id="num" class="pill"></span></div><div id="timer" class="timer">30:00</div></div>
+<div class="progress"><div id="bar" class="bar"></div></div><h2 id="q"></h2><div id="opts"></div>
+<div class="nav"><button class="secondary" id="prev" onclick="prevQ()">← Previous</button><button id="next" onclick="nextQ()">Next →</button></div>
+</section>
+
+<section id="result" class="card hidden">
+<span class="pill">RESULT</span><h1>Placement Readiness</h1><div id="score" class="score"></div><p id="level" class="muted"></p>
+<div id="breakdown" class="resultgrid"></div><div id="advice" class="notice"></div>
+<p id="saved" class="small muted"></p><button onclick="window.print()">Save / Print Result</button>
+</section></div>
+
+<script>
+const questions=[
+["DSA","Which data structure is most suitable for BFS?","Stack","Queue","Heap","Set",1],
+["DSA","Average search time in a hash table is:","O(n)","O(log n)","O(1)","O(n log n)",2],
+["DSA","Which BST traversal gives sorted order?","Preorder","Inorder","Postorder","Level order",1],
+["DSA","Worst-case time complexity of binary search?","O(1)","O(log n)","O(n)","O(n log n)",1],
+["DSA","A common cycle-detection technique for a linked list is:","Two stacks","Floyd slow/fast pointers","Binary search","Sorting",1],
+["DSA","Merge sort uses:","Greedy","Backtracking","Divide and conquer","Dynamic programming",2],
+["DSA","A stack follows:","FIFO","LIFO","Random access","Priority order",1],
+["DSA","A min-priority queue is commonly implemented with a:","Heap","Linked list only","Graph","Trie",0],
+["CS Fundamentals","Same interface with different implementations is:","Encapsulation","Inheritance","Polymorphism","Abstraction",2],
+["CS Fundamentals","Which normal form removes partial dependency?","1NF","2NF","3NF","BCNF",1],
+["CS Fundamentals","Which protocol is connection-oriented?","UDP","IP","TCP","DNS",2],
+["CS Fundamentals","Sharing CPU time among processes is handled by:","Paging","Scheduling","Fragmentation","Deadlock",1],
+["CS Fundamentals","Which ACID property makes committed changes durable after a crash?","Atomicity","Consistency","Isolation","Durability",3],
+["CS Fundamentals","Which is not a typical process state?","Ready","Running","Waiting","Compiled",3],
+["CS Fundamentals","Which is closest to the CPU?","SSD","RAM","Cache","Hard disk",2],
+["CS Fundamentals","REST resources are commonly identified using:","URLs/URIs","MAC addresses","CPU registers","File descriptors",0],
+["SQL","Which clause filters rows before grouping?","HAVING","WHERE","ORDER BY","LIMIT",1],
+["SQL","Which clause filters groups after GROUP BY?","WHERE","HAVING","JOIN","SELECT",1],
+["SQL","Which JOIN returns only matching rows?","INNER JOIN","CROSS JOIN","FULL OUTER JOIN","SELF JOIN",0],
+["SQL","Which keyword removes duplicate result rows?","UNIQUE","DISTINCT","ONLY","FILTER",1],
+["SQL","Which aggregate function counts rows?","SUM","AVG","COUNT","TOTAL",2],
+["SQL","Which command modifies existing rows?","ALTER","UPDATE","CREATE","DROP",1],
+["SQL","A primary key is:","Duplicate","Nullable","Unique and non-null","Text only",2],
+["SQL","A common index structure for range queries is:","B-tree/B+ tree","Stack","Queue","Only a Bloom filter",0],
+["Aptitude","120 km in 2 hours equals:","40 km/h","50 km/h","60 km/h","80 km/h",2],
+["Aptitude","₹100 increased by 20% becomes:","₹110","₹115","₹120","₹125",2],
+["Aptitude","3 workers take 12 days. At same rate, 6 workers take:","3 days","6 days","12 days","24 days",1],
+["Aptitude","Average of 10 and 20 is:","12","15","18","30",1],
+["Aptitude","Ratio 2:3 has total 25. Smaller part:","8","10","12","15",1],
+["Aptitude","Angle between clock hands at 3:00:","30°","60°","90°","120°",2]
+];
+
+let idx=0, answers=[], endAt=0, timerId=null, startedAt=null, submitted=false;
+const API_BASE="http://localhost:3000"; // Set to your deployed backend URL, e.g. https://your-api.example.com
+
+function $(id){return document.getElementById(id)}
+function start(){
+ if(!$("name").value.trim()){alert("Please enter your name.");return}
+ idx=0;answers=[];startedAt=Date.now();endAt=startedAt+30*60*1000;submitted=false;
+ $("landing").classList.add("hidden");$("quiz").classList.remove("hidden");render();
+ timerId=setInterval(tick,250);
+ tick();
+}
+function tick(){
+ if(submitted)return;
+ const remaining=Math.max(0,endAt-Date.now());
+ const totalSec=Math.ceil(remaining/1000);
+ const m=Math.floor(totalSec/60),s=totalSec%60;
+ $("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+ $("timer").classList.toggle("danger",totalSec<=300);
+ if(remaining<=0){clearInterval(timerId);finish(true)}
+}
+function render(){
+ const q=questions[idx];
+ $("cat").textContent=q[0];$("num").textContent=`Question ${idx+1}/${questions.length}`;
+ $("q").textContent=q[1];$("bar").style.width=((idx+1)/questions.length*100)+"%";
+ $("opts").innerHTML=q.slice(2,6).map((x,k)=>`<label class="option"><input type="radio" name="opt" value="${k}" ${answers[idx]===k?"checked":""}>${x}</label>`).join("");
+ $("prev").disabled=idx===0;$("next").textContent=idx===questions.length-1?"Submit OA":"Next →";
+}
+function saveAnswer(){const r=document.querySelector('input[name=opt]:checked');if(r)answers[idx]=Number(r.value)}
+function nextQ(){saveAnswer();if(idx<questions.length-1){idx++;render()}else finish(false)}
+function prevQ(){saveAnswer();if(idx>0){idx--;render()}}
+function finish(auto){
+ if(submitted)return;submitted=true;saveAnswer();clearInterval(timerId);
+ let cats={},correct=0;
+ questions.forEach((q,n)=>{cats[q[0]]??={c:0,t:0};cats[q[0]].t++;if(answers[n]===q[6]){correct++;cats[q[0]].c++}});
+ const score=Math.round(correct/questions.length*100);
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ $("score").textContent=score+"/100";
+ $("level").textContent=score>=80?"🔥 Strong placement-ready foundation":score>=60?"🟡 Good start — focus on weak areas":score>=40?"🟠 Needs focused preparation":"🔴 Start with fundamentals and build consistently";
+ $("breakdown").innerHTML=Object.entries(cats).map(([k,v])=>`<div class="box"><span class="muted">${k}</span><b>${Math.round(v.c/v.t*100)}%</b><small>${v.c}/${v.t} correct</small></div>`).join("");
+ const weak=Object.entries(cats).sort((a,b)=>a[1].c/a[1].t-b[1].c/b[1].t)[0][0];
+ $("advice").innerHTML=`<b>Your biggest focus area: ${weak}</b><br>${auto?"Time ran out, so the OA was auto-submitted. ":""}Use this score as your baseline and retake after focused preparation.`;
+ const payload={name:$("name").value.trim(),email:$("email").value.trim(),year:$("year").value,score,correct,total:questions.length,autoSubmitted:auto,answers,breakdown:cats,startedAt:new Date(startedAt).toISOString(),submittedAt:new Date().toISOString()};
+ saveLocal(payload);
+ sendResult(payload);
+}
+function saveLocal(p){localStorage.setItem("gauriOA:lastResult",JSON.stringify(p))}
+async function sendResult(p){
+ if(!API_BASE){$("saved").textContent="Result saved on this device. Backend is not connected yet — see README for setup.";return}
+ try{let r=await fetch(API_BASE+"/api/attempts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});if(!r.ok)throw Error();let d=await r.json();$("saved").innerHTML=`<span class="success">Result recorded successfully.</span> Attempt ID: ${d.attemptId||"saved"}`;}
+ catch(e){$("saved").innerHTML=`<span class="error">Could not reach the backend. Your result is still saved on this device.</span>`}
+}
+</script></body></html>
